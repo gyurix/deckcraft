@@ -31,6 +31,8 @@ mod nightly_session;
 mod platform_dir;
 mod process_identity;
 mod profile_root;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod x11_scale;
 
 use std::sync::{Arc, OnceLock};
 
@@ -309,6 +311,9 @@ pub(crate) const LOG_DIR: &str = "logs";
 
 fn main() -> eframe::Result {
     let Some(arguments) = prepare_launch() else { return Ok(()) };
+    // Apply X11 scaling before logger setup; a successful re-exec must not duplicate log I/O.
+    #[cfg(all(unix, not(target_os = "macos")))]
+    x11_scale::apply();
     let nightly = launch_profile::current().is_nightly();
     // Nightly session health: the record names this window's owner and survives an abnormal end.
     let (watch, session_unavailable) = nightly_session::Session::begin_with_health(

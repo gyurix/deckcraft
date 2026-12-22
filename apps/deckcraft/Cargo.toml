@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 craft-nightly = { workspace = true }
+x11rb = { version = "=0.13.2", default-features = false }
 deckcraft-engine = { workspace = true }
 deckcraft-ui-egui = { workspace = true }
 deckcraft-media = { workspace = true }
